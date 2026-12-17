@@ -1,0 +1,35 @@
+// sadcat_scriptbuffer - Copyright (c) 2026 sadcat
+// Licensed under the PolyForm Noncommercial License 1.0.0 (see LICENSE).
+// Version resource: shows the author and version in the DLL's Properties > Details tab.
+#include <winver.h>
+#include "version.h"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION    SBP_VERSION_MAJOR, SBP_VERSION_MINOR, SBP_VERSION_PATCH, 0
+ PRODUCTVERSION SBP_VERSION_MAJOR, SBP_VERSION_MINOR, SBP_VERSION_PATCH, 0
+ FILEFLAGSMASK  VS_FFI_FILEFLAGSMASK
+ FILEFLAGS      0
+ FILEOS         VOS_NT_WINDOWS32
+ FILETYPE       VFT_DLL
+ FILESUBTYPE    0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName",      SBP_AUTHOR
+            VALUE "FileDescription",  "sadcat script buffer: raises DayZ server script static buffers (community servers)"
+            VALUE "FileVersion",      SBP_VERSION_STR
+            VALUE "InternalName",     SBP_NAME
+            VALUE "LegalCopyright",   SBP_COPYRIGHT ". PolyForm Noncommercial 1.0.0."
+            VALUE "OriginalFilename", "hid.dll"
+            VALUE "ProductName",      SBP_TITLE
+            VALUE "ProductVersion",   SBP_VERSION_STR
+            VALUE "Comments",         "By sadcat. " SBP_HOMEPAGE
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
