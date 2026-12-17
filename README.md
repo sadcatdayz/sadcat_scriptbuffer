@@ -14,26 +14,17 @@ its own modules more room, for example 64 MiB.
 
 ## What it does
 
-`hid.dll` sits next to `DayZServer_x64.exe`. Windows loads it before the server
-starts. It finds the engine's script loader and raises the Game, World and
-Mission buffer sizes in memory, then passes every normal `hid.dll` call through
-to the real Windows `hid.dll`.
+`hid.dll` goes next to `DayZServer_x64.exe`. At startup it raises the Game,
+World and Mission buffer sizes in memory and passes every other `hid.dll` call
+through to Windows.
 
-- **Server only.** It never runs in the client, and players need nothing.
-  Clients keep their 32 MiB, so it only helps with **server-side** script:
-  `-serverMod` mods and code inside `#ifdef SERVER`. Code that clients load with
-  `-mod` must still fit in 32 MiB on their side.
-- **Opt-in.** It does nothing unless the launch line has `-scriptBufferMB=<33..256>`
-  **and** a non-empty `-serverMod=`.
-- **Survives normal DayZ updates.** It doesn't use fixed addresses. It searches
-  for the loader code by its shape, so it still finds it when an update moves it.
-  The same DLL works on 1.30 stable, experimental and diag, where that code sits
-  at a different address in each build.
-- **Fails safe.** In the rare case an update changes the loader code itself, it
-  patches nothing and writes `FAILED` to its log, so the server runs as vanilla
-  with 32 MiB. It never patches bytes it doesn't recognise.
-- **Changes no files.** The game exe on disk stays untouched, and there's no
-  network access and no telemetry.
+- **Server only.** Clients keep 32 MiB and players need nothing, so it helps
+  only with server-side script (`-serverMod` mods, `#ifdef SERVER` code).
+- **Opt-in.** Needs `-scriptBufferMB=<33..256>` and a non-empty `-serverMod=`.
+- **Survives DayZ updates.** It finds the loader by its code pattern, not a fixed
+  address. If an update ever changes that code, it patches nothing, logs
+  `FAILED` and the server runs vanilla.
+- **Changes no files.** Nothing on disk is modified; no network, no telemetry.
 
 Tested on DayZ **1.30** stable and experimental, Windows servers.
 
@@ -53,13 +44,11 @@ Mission), so 64 uses about 100 MB more RAM than vanilla.
 
 **Uninstall:** delete `hid.dll`, or remove `-scriptBufferMB`.
 
-### CFTools Architect
+### CFTools Architect (optional)
 
-Architect runs on your own machine, so the server root is yours. To put the DLL
-back before every start, use the example pre-start hook
-`lifecycle.pre-start.bat`: set its `SBP_DLL` path and place it in Architect's
-`lifecycle_hooks` folder. You still need `-scriptBufferMB` and `-serverMod` on
-the launch line. Not yet tested on an Architect-managed server.
+`lifecycle.pre-start.bat` copies `hid.dll` into the server root before every
+start. Set its `SBP_DLL` path and put it in Architect's `lifecycle_hooks` folder.
+Untested on Architect so far.
 
 ### Rented game servers
 
@@ -109,7 +98,7 @@ sizes.
 | `version.h`, `hid.rc` | Name, version and author shown in the DLL's Properties |
 | `test_patch.cpp` | Offline test |
 | `build.py` | Build and test |
-| `lifecycle.pre-start.bat` | CFTools Architect hook example |
+| `lifecycle.pre-start.bat` | Optional CFTools Architect pre-start hook |
 
 ## License and credit
 
